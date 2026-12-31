@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+
+# Build
+dist
+
+# Environment
+.env
+.env.local
+
+# Editor
+.vscode
+.idea
+
+# OS
+.DS_Store
+
+# Skills
+.agents
+
+# XRift（アップロード先のワールドの ID。手元だけに置く）
+.xrift
