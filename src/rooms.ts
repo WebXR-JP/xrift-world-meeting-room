@@ -1,3 +1,4 @@
+import type { RoomZoneDefinition } from '@xrift/world-components'
 import { BOOTHS } from './booths'
 import { DOOR, STAGE, TOWER, WALLS } from './constants'
 import type { Entrance } from './entrance'
@@ -10,8 +11,12 @@ export interface Sector {
   to: number
 }
 
-/** 声を区切る範囲。壁で囲まれた部屋か、壁の無いボックス席 */
+/**
+ * 声を区切る範囲。壁で囲まれた部屋か、壁の無いボックス席。
+ * 範囲どうしを分けるのは useRoomZone（ROOM_ZONES）。id と label のほかの設定は、中での聞こえ方を決める
+ */
 export interface VoiceArea {
+  /** useRoomZone にも渡すので、英数字と - _ の 32 文字まで */
   id: string
   /** ボードに出す名前 */
   label: string
@@ -111,6 +116,22 @@ export const findPlace = (
   return { area, onStage: toHall(position).z < STAGE.depth, hasMic: isHoldingMic }
 }
 
+const toRoomZone = (id: string, name: string): RoomZoneDefinition => ({
+  id,
+  name,
+  contains: (position) => findPlace(position).area?.id === id,
+})
+
+/**
+ * useRoomZone で登録する部屋。境目の決まりを 2 つ作らないよう、中かどうかは findPlace で決める。
+ * 高さは見ないので、座って足元が床より下がっても、部屋から外れない。
+ * XRift のチャットや参加者一覧に出る名前は、入り口の表示（番号と名前）とそろえる
+ */
+export const ROOM_ZONES: readonly RoomZoneDefinition[] = [
+  ...ROOMS.map(({ id, number, name }) => toRoomZone(id, `${number} ${name}`)),
+  ...BOOTHS.map(({ id, label }) => toRoomZone(id, label)),
+]
+
 /**
  * その場所の声は、同じ範囲の全員に届くか。
  * 壇のある部屋で、マイクを持っていない客席の人だけは、客席の声のスイッチ（hearsAudience）で決まる
@@ -127,7 +148,7 @@ export const decideVolume = (
   theirs: Place,
   hearsAudience: boolean,
 ): number | undefined => {
-  // 部屋や席が違えば聞こえない
+  // 部屋や席が違えば、声はもともと配られない。それでも 0 にするのは、ボードがこの値を見て「聞こえない」と出すため
   if (mine.area?.id !== theirs.area?.id) return 0
   if (!reachesArea(theirs, hearsAudience)) return 0
   // 2 人ともロビーか、2 人とも執務室
