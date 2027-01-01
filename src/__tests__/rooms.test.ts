@@ -13,6 +13,7 @@ import {
   OFFICE_ROOM,
   type Place,
   reachesArea,
+  ROOM_ZONES,
   STAGE_ROOM,
 } from '../rooms'
 
@@ -147,6 +148,68 @@ describe('findPlace', () => {
       inAudience,
       onStage,
     ])
+  })
+})
+
+describe('ROOM_ZONES', () => {
+  /** その足元の位置を、中だと答えた部屋の id */
+  const zonesAt = ({ x, y = 0, z }: { x: number; y?: number; z: number }) =>
+    ROOM_ZONES.filter(({ contains }) => contains({ x, y, z })).map(({ id }) => id)
+
+  it('4 つの部屋と 3 つのボックス席を、入り口の表示と同じ名前で登録する', () => {
+    expect(ROOM_ZONES.map(({ id, name }) => [id, name])).toEqual([
+      ['a', '01 Meeting'],
+      ['b', '02 Meeting'],
+      ['stage', '03 Stage'],
+      ['office', '04 Work'],
+      ['booth-1', 'Booth 1'],
+      ['booth-2', 'Booth 2'],
+      ['booth-3', 'Booth 3'],
+    ])
+  })
+
+  it('id は useRoomZone で使える形で、重ならない', () => {
+    const ids = ROOM_ZONES.map(({ id }) => id)
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]{1,32}$/)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('中かどうかは、findPlace と同じ答えになる', () => {
+    const betweenBooths = at(BOOTH.inner + 0.5, (BOOTHS[0].to + BOOTHS[1].from) / 2)
+    for (const [position, id] of [
+      [spot(ROOM_MIDDLE, -5), 'a'],
+      [spot(ROOM_MIDDLE, 25), 'b'],
+      [spot(ROOM_MIDDLE, 80), 'stage'],
+      [spot(ROOM_MIDDLE, 125), 'stage'],
+      [spot(ROOM_MIDDLE, -65), 'office'],
+      [spot(21, -50.4), 'booth-1'],
+      [spot(21, -40), 'booth-2'],
+      [spot(21, -29.6), 'booth-3'],
+      [spot(CORRIDOR_MIDDLE, -5), undefined],
+      [{ x: betweenBooths[0], z: betweenBooths[2] }, undefined],
+    ] as const) {
+      expect(findPlace(position).area?.id).toBe(id)
+      expect(zonesAt(position)).toEqual(id ? [id] : [])
+    }
+  })
+
+  it('座って足元が床より下がっても、部屋から外れない', () => {
+    expect(zonesAt({ ...spot(21, -50.4), y: -0.5 })).toEqual(['booth-1'])
+  })
+
+  it('1 つの場所が、2 つの部屋に入ることは無い', () => {
+    const found = new Set<string>()
+    const overlaps: string[][] = []
+    for (let x = -TOWER.glazing; x <= TOWER.glazing; x += 0.1) {
+      for (let z = -TOWER.glazing; z <= TOWER.glazing; z += 0.1) {
+        const ids = zonesAt({ x, z })
+        for (const id of ids) found.add(id)
+        if (ids.length > 1) overlaps.push(ids)
+      }
+    }
+    expect(overlaps).toEqual([])
+    // どの部屋にも当たる点があって、空振りしていない
+    expect(found.size).toBe(ROOM_ZONES.length)
   })
 })
 

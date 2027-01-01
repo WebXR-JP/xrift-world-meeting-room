@@ -12,6 +12,7 @@ import { Skyline } from './components/Skyline'
 import { StageRoom } from './components/StageRoom'
 import { StaticBatch } from './components/StaticBatch'
 import { Tower } from './components/Tower'
+import { VoiceZones } from './components/VoiceZones'
 import { useAudienceVoice } from './hooks/useAudienceVoice'
 import { useFootsteps } from './hooks/useFootsteps'
 import { useMusic } from './hooks/useMusic'
@@ -22,8 +23,9 @@ import { MEETING_ROOMS, ROOMS } from './rooms'
 
 /**
  * 声の届く範囲を試すワールド。
- * 会議室では部屋の中だけで聞こえ、発表ステージでは、客席の声をオフにすると壇上の人とマイクを持った人の声だけが全員に届く。
- * 執務室では、部屋の中の近い人どうしだけで聞こえる。ボックス席は壁が無くても、席ごとに声を区切る
+ * 部屋とボックス席は、VoiceZones で声・チャット・画面共有ごと分ける。ボックス席は壁が無くても、席ごとに分かれる。
+ * 同じ部屋の中での聞こえ方は、useRoomVoice で決める。会議室とボックス席では、離れていてもはっきり聞こえる。
+ * 発表ステージでは、客席の声をオフにすると壇上の人とマイクを持った人の声だけが全員に届き、執務室では近い人どうしだけで聞こえる
  */
 export const World = () => {
   const { holderId, handleGrab, handleRelease } = useStageMic()
@@ -35,6 +37,7 @@ export const World = () => {
 
   return (
     <>
+      <VoiceZones />
       <Skyline isNight={isNight} />
       <Lighting isNight={isNight}>
         <StaticBatch>

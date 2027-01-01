@@ -1,7 +1,7 @@
 {
   "name": "@xrift/xrift-world-meeting-room",
   "version": "0.1.0",
-  "description": "useVoiceVolumeOverride で、声が部屋の中だけで聞こえる会議室を作るサンプルワールド",
+  "description": "useRoomZone と useVoiceVolumeOverride で、声・チャット・画面共有が部屋の中だけに届く会議室を作るサンプルワールド",
   "type": "module",
   "main": "./dist/remoteEntry.js",
   "module": "./dist/remoteEntry.js",
@@ -56,6 +56,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@xrift/world-components": "^0.81.0"
+    "@xrift/world-components": "^0.83.0"
   }
 }
