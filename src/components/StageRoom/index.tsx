@@ -3,9 +3,11 @@ import { ACCENTS, ROOM_MIDDLE, STAGE_FLOOR_Y, WALLS, WINDOW_SIDE } from '../../c
 import { fromHall, HALL } from '../../hall'
 import type { RoomVoice } from '../../hooks/useRoomVoice'
 import { at, degrees, lookFrom } from '../../polar'
+import { STAGE_ROOM } from '../../rooms'
 import { Chair } from '../Chair'
 import { HearingBoard } from '../HearingBoard'
 import { Plant } from '../Plant'
+import { createScreen, RoomScreen } from '../RoomScreen'
 import { WallMount } from '../WallMount'
 import { XRiftLogo } from '../XRiftLogo'
 import { Podium } from './components/Podium'
@@ -14,8 +16,10 @@ import { SpeakerStatus } from './components/SpeakerStatus'
 import { StageDeck } from './components/StageDeck'
 import { StageLights } from './components/StageLights'
 import { StageMic } from './components/StageMic'
-import { StageScreen } from './components/StageScreen'
-import { ROWS, SEATS_X } from './constants'
+import { ROWS, SCREEN, SEATS_X } from './constants'
+
+/** 壇の後ろのスクリーン */
+const STAGE_SCREEN = createScreen(SCREEN)
 
 /** 客席の椅子を向ける先。スクリーンと登壇者の間 */
 const FOCUS = fromHall(-0.2, 1.2)
@@ -65,7 +69,12 @@ export const StageRoom = ({
         hearsAudience={hearsAudience}
         onToggleAudience={onToggleAudience}
       />
-      <StageScreen />
+      <RoomScreen
+        screen={STAGE_SCREEN}
+        id="stage-screen"
+        roomId={STAGE_ROOM.id}
+        image="stage-screen.jpg"
+      />
       <XRiftLogo type="full" color="white" position={[-3.85, 3.15, 0.055]} height={0.25} />
       <group position={[-3.85, 2.56, 0.05]} scale={1.2}>
         <SpeakerStatus myPlace={roomVoice.myPlace} hearsAudience={hearsAudience} />

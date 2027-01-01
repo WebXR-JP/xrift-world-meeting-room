@@ -2,10 +2,9 @@ import { BoxGeometry } from 'three'
 import { COLORS } from '../../constants'
 import { mergeParts } from '../../geometry'
 import { MATERIALS } from '../../materials'
-import { createSlats, SLAT_CENTER, SLAT_PITCH, SLAT_TOP } from './slats'
+import { createSlats, SLAT_CENTER, SLAT_PITCH, SLAT_TOP, SLAT_WALL_WIDTH } from './slats'
 
-const WIDTH = 6.4
-const COUNT = Math.floor(WIDTH / SLAT_PITCH)
+const COUNT = Math.floor(SLAT_WALL_WIDTH / SLAT_PITCH)
 
 const SLATS = createSlats(
   Array.from({ length: COUNT }, (_, index) => ({
@@ -15,7 +14,7 @@ const SLATS = createSlats(
   'oak',
   [
     {
-      geometry: new BoxGeometry(WIDTH + 0.04, SLAT_TOP, 0.01),
+      geometry: new BoxGeometry(SLAT_WALL_WIDTH + 0.04, SLAT_TOP, 0.01),
       color: '#2a2420',
       position: [0, SLAT_TOP / 2, 0.005],
     },
@@ -26,7 +25,7 @@ const SLATS = createSlats(
 const LIGHT = mergeParts(
   [
     {
-      geometry: new BoxGeometry(WIDTH, 0.014, 0.02),
+      geometry: new BoxGeometry(SLAT_WALL_WIDTH, 0.014, 0.02),
       color: COLORS.warmLight,
       position: [0, SLAT_TOP + 0.012, 0.03],
     },

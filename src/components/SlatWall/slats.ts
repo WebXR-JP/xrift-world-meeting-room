@@ -8,6 +8,8 @@ export const SLAT_DEPTH = 0.05
 export const SLAT_PITCH = 0.085
 /** 上のすき間に、壁を照らす照明を仕込む */
 export const SLAT_TOP = TOWER.height - 0.14
+/** 会議室の縦格子の幅 */
+export const SLAT_WALL_WIDTH = 6.4
 
 const WIDTH = 0.05
 /** 裏板の厚み */

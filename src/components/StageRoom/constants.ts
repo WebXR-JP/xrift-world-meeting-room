@@ -7,6 +7,8 @@ export const SCREEN = {
   height: (WIDTH * 9) / 16,
   /** 後ろの壁から画面までのすき間。縦格子より十分に手前へ出す */
   wallGap: 0.2,
+  /** 枠の太さ */
+  bar: 0.035,
 } as const
 
 /** 客席の列の間。後ろへ通れる広さにする */
