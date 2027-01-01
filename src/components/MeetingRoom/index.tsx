@@ -11,9 +11,11 @@ import { Chair } from '../Chair'
 import { Credenza } from '../Credenza'
 import { HearingBoard } from '../HearingBoard'
 import { Plant } from '../Plant'
+import { createScreen, RoomScreen } from '../RoomScreen'
 import { SlatWall } from '../SlatWall'
 import { SLAT_DEPTH } from '../SlatWall/slats'
 import { WallMount } from '../WallMount'
+import { BOARD, DISPLAY } from './constants'
 
 const TABLE = { width: 5.6, depth: 1.4, height: 0.72, distance: ROOM_MIDDLE } as const
 const CHAIRS_PER_SIDE = 6
@@ -91,6 +93,9 @@ const LAMP_LIGHT = mergeParts(
 /** 机の上に落ちる光。夜だけ見せる。黒いふたには当たらないよう、ふたの上の面より低くする */
 const LAMP_POOL = createLightPool([TABLE.width + 0.6, TABLE.depth + 0.5], TABLE.height + 0.007)
 
+/** 間の壁に掛けるディスプレイ */
+const SCREEN = createScreen(DISPLAY)
+
 interface Props {
   room: Room
   roomVoice: RoomVoice
@@ -138,12 +143,21 @@ export const MeetingRoom = ({ room, roomVoice }: Props) => {
 
       <Plant position={at(WINDOW_SIDE, angle + side * degrees(11.5))} yaw={side} />
 
-      <WallMount angle={WALLS.middle} side={side} distance={TABLE.distance}>
-        <HearingBoard position={[0, 1.66, SLAT_DEPTH]} roomVoice={roomVoice} />
+      <WallMount angle={WALLS.middle} side={side} distance={ROOM_MIDDLE}>
         <SlatWall />
         <group position={[0, 0, SLAT_DEPTH]}>
-          <Credenza />
+          <RoomScreen
+            screen={SCREEN}
+            id={`meeting-screen-${room.id}`}
+            roomId={room.id}
+            image="meeting-screen.jpg"
+          />
+          {/* ディスプレイと同じくらいの幅にする */}
+          <Credenza doors={5} />
         </group>
+      </WallMount>
+      <WallMount angle={WALLS.middle} side={side} distance={BOARD.distance}>
+        <HearingBoard position={[0, BOARD.y, 0]} scale={BOARD.scale} roomVoice={roomVoice} />
       </WallMount>
       <WallMount
         angle={side > 0 ? WALLS.stageStart : WALLS.meetingStart}

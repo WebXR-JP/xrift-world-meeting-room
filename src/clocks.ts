@@ -1,3 +1,4 @@
+import { CLOCK_DISTANCE } from './components/MeetingRoom/constants'
 import { SLAT_DEPTH } from './components/SlatWall/slats'
 import { ROOM_MIDDLE, TOWER, WALLS } from './constants'
 import { at, degrees } from './polar'
@@ -45,12 +46,12 @@ const onWall = ({ angle, side, distance, y, depth = 0, ...clock }: WallPlace): C
 export const CLOCKS: readonly ClockPlace[] = [
   // 受付のロゴの上
   { position: at(TOWER.shelfFront - 0.03, 0, 3.21), yaw: 0, radius: 0.44, look: 'brass' },
-  // 会議室の画面の横
+  // 会議室のディスプレイの横
   ...([-1, 1] as const).map((side) =>
     onWall({
       angle: WALLS.middle,
       side,
-      distance: ROOM_MIDDLE - 2.05,
+      distance: CLOCK_DISTANCE,
       y: 2.06,
       radius: 0.27,
       look: 'dial',
